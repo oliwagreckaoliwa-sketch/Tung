@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Spin Overlay</string>
+
+    <string name="status_running">Overlay is running</string>
+    <string name="status_stopped">Overlay is stopped</string>
+    <string name="button_start">Start overlay</string>
+    <string name="button_stop">Stop overlay</string>
+    <string name="switch_visible">Overlay visible</string>
+
+    <string name="section_image">Image</string>
+    <string name="button_choose_image">Choose image</string>
+    <string name="no_image">No image chosen</string>
+    <string name="preview_description">Preview of the chosen overlay image</string>
+
+    <string name="section_appearance">Appearance</string>
+    <string name="label_size">Size: %1$d%%</string>
+    <string name="label_opacity">Opacity: %1$d%%</string>
+    <string name="label_speed_forward">Spin speed: %1$d%%</string>
+    <string name="label_speed_reverse">Spin speed: %1$d%% (reverse)</string>
+    <string name="label_speed_stopped">Spin speed: stopped</string>
+    <string name="switch_bobbing">Bobbing (small up/down motion)</string>
+
+    <string name="section_position">Position</string>
+    <string name="switch_calibration">Calibration mode</string>
+    <string name="calibration_hint">While calibration is on, drag the overlay with your finger (a dashed outline shows the draggable area). Turn it off to make the overlay fully touch-through.</string>
+    <string name="label_pos_x">Horizontal position: %1$.1f%%</string>
+    <string name="label_pos_y">Vertical position: %1$.1f%%</string>
+    <string name="button_reset_position">Reset to screen centre</string>
+
+    <string name="footer_note">Purely cosmetic. This app does not capture the screen, read other apps, or use the network.</string>
+
+    <string name="dialog_overlay_title">Permission needed</string>
+    <string name="dialog_overlay_message">To show the image above other apps, Android requires the \"Display over other apps\" permission. It is only used to draw your image; nothing is captured or read from other apps.\n\nTap the button below, enable the permission for this app, then come back.</string>
+    <string name="dialog_overlay_open_settings">Open settings</string>
+
+    <string name="toast_choose_image_first">Choose an image first.</string>
+    <string name="toast_image_failed">Could not load that image. Try another one.</string>
+    <string name="toast_start_failed">Could not start the overlay.</string>
+    <string name="toast_notifications_denied">Notifications are off, so the Hide/Show and Stop buttons will not be visible. You can still stop the overlay from this screen.</string>
+
+    <string name="notification_channel_name">Overlay service</string>
+    <string name="notification_text_visible">Overlay is visible</string>
+    <string name="notification_text_hidden">Overlay is hidden</string>
+    <string name="action_hide">Hide</string>
+    <string name="action_show">Show</string>
+    <string name="action_stop">Stop</string>
+</resources>
