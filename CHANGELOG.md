@@ -11,3 +11,4 @@
 
 ## 1.0.1
 - Added GitHub Actions workflow (.github/workflows/build.yml) that builds the debug APK.
+- CI: removed redundant setup-android step; debug APK is published as a GitHub Release.

@@ -4,7 +4,8 @@ Project: Spin Overlay (Android, Kotlin, minSdk 26, targetSdk 34, Gradle Kotlin D
 
 ## Status
 - All source files, resources, manifest and Gradle files are written.
-- Not yet compiled in this environment (no Android SDK available), see TODO.md.
+- Compiles: GitHub Actions `assembleDebug` succeeded (run for commit 92b406a); APK published as a GitHub Release.
+- Not yet tested on a real device, see TODO.md.
 
 ## Architecture
 - `MainActivity` - UI, permissions flow (overlay + notifications), image picking, settings sliders.
