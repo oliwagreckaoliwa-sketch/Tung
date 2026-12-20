@@ -6,7 +6,11 @@
     <!-- Foreground service that hosts the overlay window. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
-    <!-- Android 13+: show the service notification (with Hide/Show and Stop actions). -->
+    <!-- Optional auto-tracking: screen capture through MediaProjection (needs a foreground
+         service of type mediaProjection on Android 14+). The user must approve each session
+         in Android's own consent dialog. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <!-- Android 13+: show the service notification (with Hide/Show, Select and Stop actions). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Intentionally NO INTERNET permission: the app never touches the network. -->
 
@@ -30,7 +34,7 @@
         <service
             android:name=".OverlayService"
             android:exported="false"
-            android:foregroundServiceType="specialUse">
+            android:foregroundServiceType="specialUse|mediaProjection">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="cosmetic_floating_image_overlay" />

@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.media.projection.MediaProjectionManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -25,8 +26,8 @@ import java.util.concurrent.RejectedExecutionException
 import kotlin.math.roundToInt
 
 /**
- * Main screen: permissions flow, image picking, and all settings. It only talks to
- * [SettingsRepository] and [OverlayService]; the overlay itself picks changes up live.
+ * Main screen: permissions flow, image picking, all settings and the auto-tracking controls.
+ * It only talks to [SettingsRepository] and [OverlayService]; the overlay picks changes up live.
  */
 class MainActivity : AppCompatActivity() {
 
@@ -50,6 +51,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvPosX: TextView
     private lateinit var tvPosY: TextView
 
+    private lateinit var btnTracking: MaterialButton
+    private lateinit var tvTrackStatus: TextView
+    private lateinit var sliderTrackOffX: Slider
+    private lateinit var sliderTrackOffY: Slider
+    private lateinit var tvTrackOffX: TextView
+    private lateinit var tvTrackOffY: TextView
+
     private var executor: ExecutorService? = null
     private var previewBitmap: Bitmap? = null
     private var previewGeneration = 0
@@ -71,6 +79,17 @@ class MainActivity : AppCompatActivity() {
             launchService()
         }
 
+    /** Result of Android's own "start recording or casting?" consent dialog. */
+    private val screenCaptureConsent =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            val data = result.data
+            if (result.resultCode == RESULT_OK && data != null) {
+                OverlayService.startTracking(this, result.resultCode, data)
+            } else {
+                Toast.makeText(this, R.string.toast_capture_denied, Toast.LENGTH_LONG).show()
+            }
+        }
+
     // ---- lifecycle ---------------------------------------------------------------------------
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -87,13 +106,18 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        OverlayService.stateListener = { running -> updateServiceUi(running) }
+        OverlayService.stateListener = { running ->
+            updateServiceUi(running)
+            updateTrackingUi()
+        }
+        OverlayService.trackingListener = { updateTrackingUi() }
         updateServiceUi(OverlayService.isRunning)
+        updateTrackingUi()
     }
 
     override fun onResume() {
         super.onResume()
-        // Position or visibility may have changed through dragging / the notification.
+        // Position, offsets or visibility may have changed through dragging / the notification.
         refreshControlsFromSettings()
         if (awaitingOverlayPermission) {
             awaitingOverlayPermission = false
@@ -103,6 +127,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         OverlayService.stateListener = null
+        OverlayService.trackingListener = null
         super.onStop()
     }
 
@@ -135,6 +160,12 @@ class MainActivity : AppCompatActivity() {
         tvOpacity = findViewById(R.id.tvOpacity)
         tvPosX = findViewById(R.id.tvPosX)
         tvPosY = findViewById(R.id.tvPosY)
+        btnTracking = findViewById(R.id.btnTracking)
+        tvTrackStatus = findViewById(R.id.tvTrackStatus)
+        sliderTrackOffX = findViewById(R.id.sliderTrackOffX)
+        sliderTrackOffY = findViewById(R.id.sliderTrackOffY)
+        tvTrackOffX = findViewById(R.id.tvTrackOffX)
+        tvTrackOffY = findViewById(R.id.tvTrackOffY)
     }
 
     private fun setupListeners() {
@@ -146,7 +177,15 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<MaterialButton>(R.id.btnResetPosition).setOnClickListener {
             repo.setPosition(SettingsRepository.DEFAULT_POS, SettingsRepository.DEFAULT_POS)
+            repo.setTrackOffset(0f, 0f)
             refreshControlsFromSettings()
+        }
+        btnTracking.setOnClickListener {
+            if (OverlayService.isTracking) {
+                OverlayService.stopTracking(this)
+            } else {
+                startTrackingFlow()
+            }
         }
 
         // Click listeners fire only for user input, so programmatic isChecked changes in
@@ -175,6 +214,14 @@ class MainActivity : AppCompatActivity() {
             tvPosY.text = getString(R.string.label_pos_y, value)
             if (fromUser) repo.posYPercent = value
         }
+        sliderTrackOffX.addOnChangeListener { _, value, fromUser ->
+            tvTrackOffX.text = getString(R.string.label_track_off_x, value)
+            if (fromUser) repo.trackOffsetXPercent = value
+        }
+        sliderTrackOffY.addOnChangeListener { _, value, fromUser ->
+            tvTrackOffY.text = getString(R.string.label_track_off_y, value)
+            if (fromUser) repo.trackOffsetYPercent = value
+        }
     }
 
     private fun speedLabel(percent: Int): String = when {
@@ -189,8 +236,18 @@ class MainActivity : AppCompatActivity() {
         sliderSize.value = s.sizePercent.toFloat()
         sliderSpeed.value = s.speedPercent.toFloat()
         sliderOpacity.value = s.opacityPercent.toFloat()
-        sliderPosX.value = roundToHalf(s.posXPercent)
-        sliderPosY.value = roundToHalf(s.posYPercent)
+        sliderPosX.value = roundToHalf(s.posXPercent, 0f, 100f)
+        sliderPosY.value = roundToHalf(s.posYPercent, 0f, 100f)
+        sliderTrackOffX.value = roundToHalf(
+            s.trackOffsetXPercent,
+            -SettingsRepository.TRACK_OFFSET_LIMIT,
+            SettingsRepository.TRACK_OFFSET_LIMIT
+        )
+        sliderTrackOffY.value = roundToHalf(
+            s.trackOffsetYPercent,
+            -SettingsRepository.TRACK_OFFSET_LIMIT,
+            SettingsRepository.TRACK_OFFSET_LIMIT
+        )
         switchBobbing.isChecked = s.bobbing
         switchCalibration.isChecked = s.calibration
         switchVisible.isChecked = s.visible
@@ -200,14 +257,30 @@ class MainActivity : AppCompatActivity() {
         tvOpacity.text = getString(R.string.label_opacity, s.opacityPercent)
         tvPosX.text = getString(R.string.label_pos_x, sliderPosX.value)
         tvPosY.text = getString(R.string.label_pos_y, sliderPosY.value)
+        tvTrackOffX.text = getString(R.string.label_track_off_x, sliderTrackOffX.value)
+        tvTrackOffY.text = getString(R.string.label_track_off_y, sliderTrackOffY.value)
     }
 
     /** The slider step is 0.5, so a stored value must be snapped to it before it is shown. */
-    private fun roundToHalf(value: Float): Float = ((value * 2f).roundToInt() / 2f).coerceIn(0f, 100f)
+    private fun roundToHalf(value: Float, min: Float, max: Float): Float =
+        ((value * 2f).roundToInt() / 2f).coerceIn(min, max)
 
     private fun updateServiceUi(running: Boolean) {
         btnToggleService.setText(if (running) R.string.button_stop else R.string.button_start)
         tvStatus.setText(if (running) R.string.status_running else R.string.status_stopped)
+    }
+
+    private fun updateTrackingUi() {
+        val active = OverlayService.isTracking
+        btnTracking.setText(if (active) R.string.button_tracking_stop else R.string.button_tracking_start)
+        val percent = (OverlayService.trackingConfidence * 100f).roundToInt()
+        tvTrackStatus.text = when (OverlayService.trackingStatus) {
+            TrackingStatus.OFF -> getString(R.string.track_status_off)
+            TrackingStatus.WAITING_FOR_TARGET -> getString(R.string.track_status_waiting)
+            TrackingStatus.TRACKING -> getString(R.string.track_status_tracking, percent)
+            TrackingStatus.SEARCHING -> getString(R.string.track_status_searching, percent)
+            TrackingStatus.LOST -> getString(R.string.track_status_lost)
+        }
     }
 
     // ---- permissions flow --------------------------------------------------------------------
@@ -253,6 +326,27 @@ class MainActivity : AppCompatActivity() {
         } catch (e: RuntimeException) {
             Toast.makeText(this, R.string.toast_start_failed, Toast.LENGTH_LONG).show()
         }
+    }
+
+    /** Explains screen capture first, then shows Android's own consent dialog. */
+    private fun startTrackingFlow() {
+        if (!OverlayService.isRunning) {
+            Toast.makeText(this, R.string.toast_start_overlay_first, Toast.LENGTH_LONG).show()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.dialog_capture_title)
+            .setMessage(R.string.dialog_capture_message)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.dialog_capture_continue) { _, _ ->
+                val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+                try {
+                    screenCaptureConsent.launch(manager.createScreenCaptureIntent())
+                } catch (e: RuntimeException) {
+                    Toast.makeText(this, R.string.toast_tracking_failed, Toast.LENGTH_LONG).show()
+                }
+            }
+            .show()
     }
 
     // ---- image import and preview ------------------------------------------------------------

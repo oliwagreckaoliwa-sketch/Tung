@@ -28,7 +28,40 @@
     <string name="label_pos_y">Vertical position: %1$.1f%%</string>
     <string name="button_reset_position">Reset to screen centre</string>
 
-    <string name="footer_note">Purely cosmetic. This app does not capture the screen, read other apps, or use the network.</string>
+    <string name="footer_note">Purely cosmetic. Screen capture is used only while auto-tracking is on; frames are processed in memory on this device and are never saved or sent anywhere. The app has no network access and does not read other apps.</string>
+
+    <string name="section_tracking">Automatic tracking</string>
+    <string name="tracking_intro">Optional. The image follows the character you select by comparing screen frames on this device. Start the overlay, start auto-tracking, switch to your game and tap “Select brawler” in the notification, then draw a box around your character.</string>
+    <string name="button_tracking_start">Start auto-tracking</string>
+    <string name="button_tracking_stop">Stop auto-tracking</string>
+    <string name="track_status_off">Tracking: off</string>
+    <string name="track_status_waiting">Tracking: waiting for a target. Open your game and tap “Select brawler” in the notification.</string>
+    <string name="track_status_tracking">Tracking: following the target (confidence %1$d%%)</string>
+    <string name="track_status_searching">Tracking: target temporarily lost, searching (best match %1$d%%)</string>
+    <string name="track_status_lost">Tracking: target lost. The image is hidden until the character is found again, or tap “Select brawler” in the notification to choose again.</string>
+    <string name="tracking_offset_hint">Shifts the image relative to the tracked character. With Calibration mode on you can also drag the image while tracking.</string>
+    <string name="label_track_off_x">Tracking offset X: %1$.1f%%</string>
+    <string name="label_track_off_y">Tracking offset Y: %1$.1f%%</string>
+
+    <string name="dialog_capture_title">Screen capture permission</string>
+    <string name="dialog_capture_message">To follow your character, Android will ask for permission to record your screen.\n\nIn Android’s dialog choose “Share one app” and pick your game. This keeps the spinning image out of the captured picture, so tracking stays accurate. If you share the entire screen, the image covers the character in the capture and tracking becomes unreliable. On Android 13 and older only the entire screen can be shared.\n\nFrames are analysed in memory on this device only; nothing is saved or sent. You can stop at any time here or in Android’s status bar.</string>
+    <string name="dialog_capture_continue">Continue</string>
+
+    <string name="toast_start_overlay_first">Start the overlay first.</string>
+    <string name="toast_capture_denied">Screen capture was not allowed, so auto-tracking is off.</string>
+    <string name="toast_tracking_failed">Could not start auto-tracking.</string>
+    <string name="toast_no_frames">No picture from the screen capture. Make sure your game is in front, then tap “Select brawler” again.</string>
+    <string name="toast_target_ok">Tracking started.</string>
+    <string name="toast_target_failed">Could not lock onto that area. Draw a box with more detail around your character.</string>
+    <string name="toast_resized">Screen size changed. Select your character again from the notification.</string>
+    <string name="toast_overlay_in_capture">The image seems to be visible in the screen capture, so the target keeps getting lost. Stop tracking, start it again and choose “Share one app” (your game).</string>
+    <string name="toast_selection_empty">Draw a box around your character first.</string>
+
+    <string name="selection_hint">Draw a box around your own character</string>
+    <string name="selection_confirm">Confirm</string>
+    <string name="selection_cancel">Cancel</string>
+    <string name="action_select_target">Select brawler</string>
+    <string name="notification_tracking_suffix"> · auto-tracking</string>
 
     <string name="dialog_overlay_title">Permission needed</string>
     <string name="dialog_overlay_message">To show the image above other apps, Android requires the \"Display over other apps\" permission. It is only used to draw your image; nothing is captured or read from other apps.\n\nTap the button below, enable the permission for this app, then come back.</string>

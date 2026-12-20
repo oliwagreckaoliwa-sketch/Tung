@@ -11,8 +11,13 @@ android {
         applicationId = "com.example.spinoverlay"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "2.0"
+
+        // OpenCV ships a native library per ABI; phones are arm64 (or old 32-bit arm).
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
     }
 
     buildTypes {
@@ -36,4 +41,9 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.6.1")
     implementation("androidx.activity:activity-ktx:1.8.2")
     implementation("com.google.android.material:material:1.11.0")
+
+    // Image processing and template tracking (runs fully on-device).
+    implementation("org.opencv:opencv:4.9.0")
+
+    testImplementation("junit:junit:4.13.2")
 }

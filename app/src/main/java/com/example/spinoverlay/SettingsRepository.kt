@@ -25,6 +25,8 @@ class SettingsRepository private constructor(context: Context) {
         val calibration: Boolean,
         val posXPercent: Float,
         val posYPercent: Float,
+        val trackOffsetXPercent: Float,
+        val trackOffsetYPercent: Float,
         val visible: Boolean
     ) {
         /** Degrees per second; negative values spin in the opposite direction. */
@@ -78,6 +80,23 @@ class SettingsRepository private constructor(context: Context) {
             prefs.edit().putFloat(KEY_POS_Y, value.coerceIn(0f, 100f)).apply()
         }
 
+    /**
+     * While auto-tracking is on, the image is centred on the tracked character plus this
+     * offset (percent of screen width). Lets the user shift the image onto the "body".
+     */
+    var trackOffsetXPercent: Float
+        get() = prefs.getFloat(KEY_TRACK_OFF_X, 0f).coerceIn(-TRACK_OFFSET_LIMIT, TRACK_OFFSET_LIMIT)
+        set(value) {
+            prefs.edit().putFloat(KEY_TRACK_OFF_X, value.coerceIn(-TRACK_OFFSET_LIMIT, TRACK_OFFSET_LIMIT)).apply()
+        }
+
+    /** Vertical tracking offset, percent of screen height. */
+    var trackOffsetYPercent: Float
+        get() = prefs.getFloat(KEY_TRACK_OFF_Y, 0f).coerceIn(-TRACK_OFFSET_LIMIT, TRACK_OFFSET_LIMIT)
+        set(value) {
+            prefs.edit().putFloat(KEY_TRACK_OFF_Y, value.coerceIn(-TRACK_OFFSET_LIMIT, TRACK_OFFSET_LIMIT)).apply()
+        }
+
     /** Quick-toggle state: false means the overlay is hidden (service keeps running). */
     var visible: Boolean
         get() = prefs.getBoolean(KEY_VISIBLE, true)
@@ -99,6 +118,13 @@ class SettingsRepository private constructor(context: Context) {
             .apply()
     }
 
+    fun setTrackOffset(xPercent: Float, yPercent: Float) {
+        prefs.edit()
+            .putFloat(KEY_TRACK_OFF_X, xPercent.coerceIn(-TRACK_OFFSET_LIMIT, TRACK_OFFSET_LIMIT))
+            .putFloat(KEY_TRACK_OFF_Y, yPercent.coerceIn(-TRACK_OFFSET_LIMIT, TRACK_OFFSET_LIMIT))
+            .apply()
+    }
+
     fun bumpImageRevision() {
         imageRevision = imageRevision + 1
     }
@@ -111,6 +137,8 @@ class SettingsRepository private constructor(context: Context) {
         calibration = calibration,
         posXPercent = posXPercent,
         posYPercent = posYPercent,
+        trackOffsetXPercent = trackOffsetXPercent,
+        trackOffsetYPercent = trackOffsetYPercent,
         visible = visible
     )
 
@@ -136,6 +164,8 @@ class SettingsRepository private constructor(context: Context) {
         const val KEY_CALIBRATION = "calibration"
         const val KEY_POS_X = "pos_x_percent"
         const val KEY_POS_Y = "pos_y_percent"
+        const val KEY_TRACK_OFF_X = "track_offset_x_percent"
+        const val KEY_TRACK_OFF_Y = "track_offset_y_percent"
         const val KEY_VISIBLE = "visible"
         const val KEY_IMAGE_REVISION = "image_revision"
 
@@ -147,6 +177,7 @@ class SettingsRepository private constructor(context: Context) {
         const val MIN_OPACITY = 10
         const val DEFAULT_OPACITY = 100
         const val DEFAULT_POS = 50f
+        const val TRACK_OFFSET_LIMIT = 30f
 
         /** 100 % speed = 360 °/s (one full turn per second). */
         const val DEG_PER_SEC_PER_PERCENT = 3.6f
