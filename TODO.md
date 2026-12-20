@@ -8,3 +8,4 @@
       rotation to landscape, notification Hide/Show and Stop.
 - [ ] Optional: add a `gradlew` wrapper script and `gradle-wrapper.jar` (generate with
       `gradle wrapper --gradle-version 8.7`).
+- [ ] User must uninstall the old app once; after that, updates install over the previous version (fixed debug key).

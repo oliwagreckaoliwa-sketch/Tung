@@ -20,3 +20,4 @@
 - **Position drawn ~70 ms ahead** (velocity * latency) to hide capture delay.
 - **Rotation drops the target** (coordinates change); user selects again.
 - **Docs-only commits use [skip ci]** so the Release link stays valid.
+- **Fixed debug keystore committed to the repo** (standard debug credentials, debug builds only): GitHub runners are fresh machines, so the auto-generated debug key differed per build and updates failed with a package conflict. This is not a release key and protects nothing; a release/Play build would need its own private key kept out of the repo.

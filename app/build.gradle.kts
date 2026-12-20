@@ -20,6 +20,18 @@ android {
         }
     }
 
+    // A fixed debug key (committed on purpose, standard debug credentials). CI builds on a fresh
+    // machine every time; without this each APK gets a new random signature and Android refuses
+    // to install it over the previous one ("conflicts with an existing package").
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false

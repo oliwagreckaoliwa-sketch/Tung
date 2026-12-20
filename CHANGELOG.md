@@ -21,3 +21,7 @@
 - Foreground service type mediaProjection (Android 14); OpenCV 4.9.0 dependency.
 - Kalman filter unit tests; CI now runs them.
 - Existing rotation, size, opacity, bobbing, calibration and notification controls unchanged.
+
+## 2.0.1
+- Fixed install failure "conflicts with an existing package": debug APKs are now signed with a fixed debug keystore (app/debug.keystore), so every CI build can update the previous one in place.
+  Note: the first install after this change needs the old app uninstalled once (it was signed with a different random key).
