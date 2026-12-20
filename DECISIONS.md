@@ -12,3 +12,11 @@
 - **Image stored as PNG in filesDir**, longest side <= 1024 px (power-of-two inSampleSize + scale).
 - **Gradle wrapper jar not shipped**: Android Studio uses `gradle-wrapper.properties` directly.
 - **CI build via GitHub Actions** with `gradle-version: 8.7` (no wrapper jar needed), because the authoring sandbox has no Android SDK.
+- **Auto-tracking is optional and consent-based**: MediaProjection needs Android's own dialog each session; frames stay in memory, nothing is stored or sent; manual mode still works without it.
+- **Own template tracker instead of cv::Tracker*** (CSRT/KCF are in opencv_contrib and not in the Android AAR; TrackerMIL gives no confidence value). TM_CCOEFF_NORMED gives an honest 0..1 score used for acceptance and shown in the UI.
+- **Own tiny Kalman filter** (per axis, no allocation) instead of org.opencv.video.KalmanFilter: no JNI per frame, trivially unit-testable on the JVM.
+- **Self-capture problem**: the overlay is part of a whole-screen capture and would cover the target. Mitigation: ask the user to choose "Share one app" (Android 14+), which excludes other apps' overlays. Not verifiable without a device; a loss-pattern detector warns the user if the overlay seems to be in the picture.
+- **Capture downscaled to 720 px long side**; search window limited to 35% of the frame; strict thresholds (accept 0.60, re-acquire 0.72, after loss 0.78) so another similar character cannot take over.
+- **Position drawn ~70 ms ahead** (velocity * latency) to hide capture delay.
+- **Rotation drops the target** (coordinates change); user selects again.
+- **Docs-only commits use [skip ci]** so the Release link stays valid.

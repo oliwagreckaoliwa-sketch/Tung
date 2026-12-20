@@ -12,3 +12,12 @@
 ## 1.0.1
 - Added GitHub Actions workflow (.github/workflows/build.yml) that builds the debug APK.
 - CI: removed redundant setup-android step; debug APK is published as a GitHub Release.
+
+## 2.0
+- Optional automatic tracking: MediaProjection screen capture (explicit consent), ImageReader on a
+  dedicated HandlerThread, OpenCV template matching, Kalman smoothing, tracking-loss recovery.
+- Manual target selection on a frozen frame (notification action "Select brawler").
+- Tracking offset X/Y sliders; calibration drag sets the offset while tracking.
+- Foreground service type mediaProjection (Android 14); OpenCV 4.9.0 dependency.
+- Kalman filter unit tests; CI now runs them.
+- Existing rotation, size, opacity, bobbing, calibration and notification controls unchanged.
